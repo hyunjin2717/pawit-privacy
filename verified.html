@@ -1,21 +1,65 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pawit 이메일 인증 완료</title>
+<title>Pawit - Email verified</title>
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center;
-    color: #4A3525; background: #F4ECE3; padding: 24px; box-sizing: border-box;
+    color: #4A2C1D; background: #F6F0E1; padding: 24px; box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
-  h1 { font-size: 28px; margin: 0 0 12px; }
-  p { font-size: 17px; line-height: 1.7; margin: 0; }
+  main { max-width: 360px; }
+  img { width: 96px; height: 96px; border-radius: 22px; border: 1px solid #E0D5C7; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 20px 0 12px; word-break: keep-all; }
+  p { font-size: 17px; line-height: 1.7; margin: 0; word-break: keep-all; }
+  a.button { display: block; margin-top: 28px; padding: 15px; border-radius: 8px; background: #9C6235; color: #fff;
+    font-size: 16px; font-weight: 600; text-decoration: none; }
+  small { display: block; margin-top: 16px; font-size: 13px; color: #7A6250; line-height: 1.6; word-break: keep-all; }
 </style>
 </head>
 <body>
   <main>
-    <h1>이메일 인증이 완료됐어요</h1>
-    <p>Pawit 앱으로 돌아가서 로그인해주세요.<br>Email verified. Please return to the Pawit app and sign in.</p>
+    <img src="icon.png" alt="Pawit">
+    <h1 id="title">Your email is verified</h1>
+    <p id="body">Go back to the Pawit app and log in with your email and password.</p>
+    <a class="button" id="open" href="pawit://">Open Pawit</a>
+    <small id="hint">If the button doesn't work, open the app from your home screen.</small>
   </main>
+  <script>
+    // Korean phones see Korean, everyone else sees English (the same rule as the app).
+    var ko = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase().indexOf("ko") === 0;
+    var address = location.hash + location.search;
+    // Supabase adds "error=..." when a link is expired or already used, and "type=..."
+    // (signup, recovery, email_change) when it worked.
+    var failed = /[#?&]error(_code)?=/.test(address);
+    var kind = (address.match(/[#?&]type=([a-z_]+)/) || [])[1] || "signup";
+    var text = {
+      en: {
+        signup: ["Pawit - Email verified", "Your email is verified", "Go back to the Pawit app and log in with your email and password."],
+        email_change: ["Pawit - Email updated", "Your email is updated", "Go back to the Pawit app and log in with your new email."],
+        recovery: ["Pawit - Reset password", "Reset your password in the app", "Open the Pawit app, tap \"Forgot password?\" and enter the code from the email. This link cannot change your password."],
+        failed: ["Pawit - Link expired", "This link has expired", "It may have been used already. Try logging in to the app. If that doesn't work, request a new email from the app."],
+        open: "Open Pawit",
+        hint: "If the button doesn't work, open the app from your home screen."
+      },
+      ko: {
+        signup: ["Pawit - 이메일 인증 완료", "이메일 인증이 완료됐어요", "Pawit 앱으로 돌아가서 가입한 이메일과 비밀번호로 로그인해주세요."],
+        email_change: ["Pawit - 이메일 변경 완료", "이메일이 변경됐어요", "Pawit 앱으로 돌아가서 새 이메일로 로그인해주세요."],
+        recovery: ["Pawit - 비밀번호 재설정", "비밀번호는 앱에서 재설정해요", "Pawit 앱을 열고 \"비밀번호를 잊었어요\"를 눌러 메일로 받은 인증 코드를 입력해주세요. 이 링크로는 비밀번호를 바꿀 수 없어요."],
+        failed: ["Pawit - 링크 만료", "링크가 만료됐어요", "이미 사용한 링크일 수 있어요. 앱에서 로그인해 보고, 안 되면 앱에서 새 메일을 다시 요청해주세요."],
+        open: "Pawit 앱 열기",
+        hint: "버튼이 동작하지 않으면 홈 화면에서 앱을 열어주세요."
+      }
+    }[ko ? "ko" : "en"];
+    var shown = failed ? text.failed : (text[kind] || text.signup);
+    document.documentElement.lang = ko ? "ko" : "en";
+    document.title = shown[0];
+    document.getElementById("title").textContent = shown[1];
+    document.getElementById("body").textContent = shown[2];
+    document.getElementById("open").textContent = text.open;
+    document.getElementById("hint").textContent = text.hint;
+    // The address carries the login tokens; don't leave them in the browser history.
+    if (history.replaceState) history.replaceState(null, "", location.pathname);
+  </script>
 </body>
 </html>
